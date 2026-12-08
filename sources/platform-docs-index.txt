@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 999 pages - /docs - Content included below
-- German (Deutsch) (de) - 375 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 375 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 375 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 375 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 375 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 375 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 375 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 375 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 375 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 375 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 375 pages - /docs/id - Visit website for content
+- English (en) - 1005 pages - /docs - Content included below
+- German (Deutsch) (de) - 377 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 377 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 377 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 377 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 377 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 377 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 377 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 377 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 377 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 377 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 377 pages - /docs/id - Visit website for content
 
 ---
 
@@ -159,6 +159,7 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/managed-agents/overview.md) - Claude Managed Agents overview
 - [Quickstart](https://platform.claude.com/docs/en/managed-agents/quickstart.md) - Get started with Claude Managed Agents
 - [Quickstart](https://platform.claude.com/docs/en/managed-agents/self-hosted/quickstart.md) - Get started with self-hosted Claude Managed Agents
+- [Accept workload authorization grants](https://platform.claude.com/docs/en/managed-agents/accept-workload-authorization-grants.md)
 - [Access GitHub](https://platform.claude.com/docs/en/managed-agents/github.md) - Accessing GitHub
 - [Attach and download files](https://platform.claude.com/docs/en/managed-agents/files.md) - Adding files
 - [Agent identity and credentials](https://platform.claude.com/docs/en/managed-agents/self-hosted/agent-identity.md)
@@ -211,6 +212,7 @@ The full documentation is available in the following languages on https://platfo
 - [Console](https://platform.claude.com/docs/en/managed-agents/self-hosted/console.md) - Use the console on your server
 - [Memory stores](https://platform.claude.com/docs/en/managed-agents/memory.md) - Using agent memory
 - [Workflow runs](https://platform.claude.com/docs/en/managed-agents/workflow-runs.md)
+- [Authorization grants](https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants.md) - Workload authorization grants
 
 ### Admin
 
@@ -620,6 +622,7 @@ The full documentation is available in the following languages on https://platfo
 - [Download artifact content](https://platform.claude.com/docs/en/api/compliance/apps/artifacts/download.md)
 - [Download Code Artifact Content](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/download.md)
 - [Download Code Artifact Version Content](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/retrieve_version.md)
+- [Download Eligibility List (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/eligibility_lists/download.md)
 - [Download File](https://platform.claude.com/docs/en/api/files/download.md)
 - [Download File (Beta)](https://platform.claude.com/docs/en/api/beta/files/download.md)
 - [Download file content](https://platform.claude.com/docs/en/api/compliance/apps/chats/files/download.md)
@@ -628,6 +631,7 @@ The full documentation is available in the following languages on https://platfo
 - [Dreams (Beta)](https://platform.claude.com/docs/en/api/beta/dreams.md)
 - [Effective](https://platform.claude.com/docs/en/api/organization/spend_limits/effective.md)
 - [Effective (Beta)](https://platform.claude.com/docs/en/api/beta/organization/spend_limits/effective.md)
+- [Eligibility Lists (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/eligibility_lists.md)
 - [Environments (Beta)](https://platform.claude.com/docs/en/api/beta/environments.md)
 - [Events (Beta)](https://platform.claude.com/docs/en/api/beta/sessions/events.md)
 - [Events (Beta)](https://platform.claude.com/docs/en/api/beta/sessions/threads/events.md)
@@ -672,6 +676,7 @@ The full documentation is available in the following languages on https://platfo
 - [Get Deployment (Beta)](https://platform.claude.com/docs/en/api/beta/deployments/retrieve.md)
 - [Get Deployment Run (Beta)](https://platform.claude.com/docs/en/api/beta/deployment_runs/retrieve.md)
 - [Get effective organization settings](https://platform.claude.com/docs/en/api/compliance/organizations/settings/retrieve.md)
+- [Get Eligibility List (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/eligibility_lists/retrieve.md)
 - [Get Environment (Beta)](https://platform.claude.com/docs/en/api/beta/environments/retrieve.md)
 - [Get External Key](https://platform.claude.com/docs/en/api/organization/external_keys/retrieve.md)
 - [Get External Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/external_keys/retrieve.md)
@@ -771,6 +776,7 @@ The full documentation is available in the following languages on https://platfo
 - [List Dreams (Beta)](https://platform.claude.com/docs/en/api/beta/dreams/list.md)
 - [List Effective Spend Limits](https://platform.claude.com/docs/en/api/organization/spend_limits/effective/list.md)
 - [List Effective Spend Limits (Beta)](https://platform.claude.com/docs/en/api/beta/organization/spend_limits/effective/list.md)
+- [List Eligibility Lists (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/eligibility_lists/list.md)
 - [List Environments (Beta)](https://platform.claude.com/docs/en/api/beta/environments/list.md)
 - [List Events (Beta)](https://platform.claude.com/docs/en/api/beta/sessions/events/list.md)
 - [List External Keys](https://platform.claude.com/docs/en/api/organization/external_keys/list.md)
