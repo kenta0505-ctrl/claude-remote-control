@@ -1,251 +1,311 @@
 <!-- このファイルは scripts/finalize.sh が自動生成します。直接編集しないでください。 -->
-<!-- 編集する場合は digests/2026-12-09.md を直してから finalize.sh を再実行してください。 -->
+<!-- 編集する場合は digests/2026-12-10.md を直してから finalize.sh を再実行してください。 -->
 
-# Claude まわりの今日の更新（2026-12-09 JST）
+# Claude まわりの今日の更新（2026-12-10 JST）
 
 ## ① 今日の要点
 
-- **Claude Code に 2.1.340 が出ました。75件**（うち修正38件）。VS Code 拡張の6件以外は全部下に書いています。
-- **原さんの使い方に直接当たるものが3つ**あります。auto モードがブラウザ操作を止める方向に変わった／クラウドの定期実行が「誰も答えないとき」に前へ進むようになった／accept edits モードがファイル移動の前に毎回止まるようになった。
-- **新しい期限が一次情報に初めて出ました。** 2026年12月17日に Claude Desktop が4つの設定を受け付けなくなります。昨日まで「一次情報に December 17 は0件」と書いていたものが、今日1件になりました。
-- **npm で公開されている版は 2.1.337 のまま**です。番号では3つ離れていますが 2.1.338 は存在しないので、実際に出たのに npm に無いのは **2.1.339 と 2.1.340 の2件**です。
-- Platform（API）側は **12月8日の更新3件**と、9月28日の古い記事への**1行の追記**。どれも「会社でまとめて管理する」話です。
-- Platform のドキュメントが **6ページ増え、減ったページは0**でした。
-- 価格・モデル一覧・モデル引退予定・Claude Code のドキュメント索引は、**前日とバイト単位で完全に同じ**でした。
+- **今日は量が多い日です。** Claude Code 2.1.341 が **90件**（うち修正37件）、Platform（API）側が12月9日の **10件**＋12月3日の節への**1件の追記**、Platform のドキュメントが **102ページ増**（減ったページは0）。この連載では一番大きい日です。
+- **原さんの使い方に直接当たるものが6つ**あります。auto モードの起動モードの不具合／auto モードが一部の操作を断っていた不具合／**定期タスクが二重に走る・走らない不具合**／保存済みのログイン情報の扱いが変わった／Windows の hook の警告／Stop の後に自分で再開する不具合。
+- **npm で公開されている版は 2.1.337 のまま**。実際に出たのに npm に無いのは **2.1.339・2.1.340・2.1.341 の3件**になりました。
+- 今日の大きな新機能は **async tools（非同期ツール）**です。「時間のかかる道具を呼んだあと、結果を待たずに Claude が別の作業を続けられる」仕組みで、**Messages API では正式版**、Managed Agents ではベータで出ました。
+- 価格表の**金額は1円も変わっていません**（出現回数まで前日と完全一致）。モデル引退予定表も**全行が完全一致**です。変わったのは、どちらも async tools の説明文1行の追加だけです。
+- モデル引退予定表・Claude Code のドキュメント索引・npm の**3つは前日とバイト単位で完全一致**でした。
 
 ---
 
 ## ② ⚠️ 今の使い方が変わるもの
 
-### 1. auto モードが、ブラウザやシミュレータの操作を「許可ルールがあっても」止めるようになりました
+### 1. 「auto モードで起動してしまう」不具合が直りました
 
-原さんの環境は auto モードなので、ここは直接関わります。
+> Fixed sessions starting in auto mode when `"defaultMode": "default"` is at the top level of your managed or user settings; they now start in manual mode（CHANGELOG 2.1.341）
 
-> Changed auto mode to block browser and simulator actions from MCP servers, such as Playwright clicks, when its safety check flags them, even if a rule allows them（CHANGELOG 2.1.340）
+- 設定ファイルの一番上の階層に `"defaultMode": "default"` と書いてあるとき、セッションが **auto モードで起動していました**。今日から **manual モード（毎回聞いてくる方）で起動**します。
+- 原さんの環境は auto モードです。**それが「自分で選んだ auto」なのか「この不具合で auto になっていた」のかで、今日からの挙動が変わります。** 設定を自分で `auto` にしているなら今まで通りです。
+- 確かめ方は、起動したときの画面か `/config` でモードを見ることです。私は原さんの設定ファイルを見ていないので、どちらかは分かりません。
 
-- **MCP サーバー**＝Claude に外の道具をつなぐ仕組みのことです。原さんの Square・Gmail・Google ドライブ・Google カレンダーもこれです。
-- 対象は **ブラウザ操作とシミュレータ操作だけ**です（Playwright のクリックなどが例に挙がっています）。Square や Gmail の読み書きそのものは対象ではありません。
-- 変わったのは「**許可ルールを書いていても止まる**」という点です。これまでは許可ルールがあれば通っていたものが、安全確認が引っかかったら通らなくなります。
+### 2. auto モードが一部の操作を断っていた不具合が直り、「課金される安全確認」の通知が答えを待つようになりました
 
-### 2. accept edits モードが、ファイル移動（`mv`）の前に毎回確認するようになりました
+> Fixed auto mode denying some actions on models such as Sonnet 5.5 and Haiku 5.5; its notice about billed safety checks now waits for your answer（CHANGELOG 2.1.341）
 
-> Changed accept edits mode to ask before every `mv`; headless, background and scheduled runs in that mode now need an allow rule such as `Bash(mv *)`（CHANGELOG 2.1.340）
+- Sonnet 5.5・Haiku 5.5 などのモデルで、auto モードが**通っていいはずの操作を断っていました**。それが直りました。
+- もう1つ、**「この安全確認には料金がかかります」という通知が、答えるまで待つ**ようになりました。これまでは通知が流れてしまっていたようです。
+- 原さんは Opus 5 なので、前半（Sonnet 5.5・Haiku 5.5）は直接の対象ではありません。後半の通知は auto モード全体の話です。
 
-- `mv` ＝ファイルの移動・名前の変更をするコマンドです。
-- 問題になるのは後半です。**無人で動く実行（画面なしの実行・裏での実行・定期実行）では、`Bash(mv *)` のような許可ルールを書いていないと、そこで止まります。**
-- 原さんは定期実行が中心なので、**accept edits モードでファイルを移動させている定期実行があれば、今日以降そこで止まる可能性があります**。該当するものがあるかは私には分かりません（原さんの定期実行の中身を見ていません）。
+### 3. 定期タスクが「二重に走る」「走らない」不具合が直りました
 
-### 3. クラウドの定期実行が、「誰も答えないとき」に前へ進むようになりました
+> Fixed scheduled tasks sometimes running in several sessions at once, or not running in a background session that was restarted（CHANGELOG 2.1.341）
+> [Claude Code on the web] Fixed recurring scheduled tasks sometimes being skipped when their session couldn't start, and showing as finished while subagents were still working（CHANGELOG 2.1.341）
 
-> Improved cloud scheduled tasks: if nobody answers when Claude asks to open a web page, it now searches for the page instead（CHANGELOG 2.1.340）
+原さんは定期実行が中心なので、ここが今日いちばん関わるところです。4つの不具合が直りました。
 
-- クラウドの定期実行は、人が見ていない時間に動きます。そこで Claude が「このページを開いていいですか」と聞いても、答える人がいません。
-- 今までそこで止まっていたのが、**代わりに検索して進む**ようになりました。
-- 止まる原因が1つ減った、という変更です。
+- **同じ定期タスクが複数のセッションで同時に走ってしまう**ことがありました。
+- **再起動した裏セッションで定期タスクが走らない**ことがありました。
+- **繰り返しの定期タスクが、セッションが起動できなかったときに飛ばされる**ことがありました。
+- **サブエージェント（Claude が呼ぶ下請けの Claude）がまだ作業中なのに「終わりました」と表示される**ことがありました。
 
-### 4. 「Stop を押した直後に動き出す」不具合が直りました
+つまり、これまで「動いていないはずなのに結果が二重に来た」「今朝は来なかった」「終わったと出ているのに中途半端」ということがあったなら、原因がこのあたりだった可能性があります。**直った、という報告です。**
 
-> [Claude Code on the web] Fixed Claude sometimes starting again just after you press Stop in a cloud session（CHANGELOG 2.1.340）
+### 4. サンドボックスの中のコマンドが、保存済みのログイン情報を既定で読まなくなりました
 
-これは昨日お伝えした話の続きです。2.1.339 で「利用上限で断られたリクエストの修正」が取り消され、その理由が「**停止後に Claude が再開する可能性があった**」ことでした。今日、その**再開するほうが直りました**。向きが変わった変更としては8件目です。
+> Changed sandboxed commands to no longer read saved SSH, cloud and similar logins by default; allow one with `sandbox.filesystem.allowRead`, or all with `sandbox.credentials.preset` set to `"none"`（CHANGELOG 2.1.341）
 
-### 5. 新しい期限：2026年12月17日
+- **サンドボックス**＝Claude が実行するコマンドを、外に悪さができないよう囲いの中で動かす仕組みです。
+- その囲いの中のコマンドが、**パソコンに保存してある SSH の鍵やクラウドのログイン情報を、既定では読めなくなりました**。
+- 必要なものだけ通したいときは `sandbox.filesystem.allowRead`、全部通したいときは `sandbox.credentials.preset` を `"none"` にします。
+- **これまで動いていた仕組みが、ログイン情報を読めずに止まる可能性があります。** Claude Desktop の管理者向けの注意も2つ付いています（④に入れずに下に書きます）。
+  - Claude Desktop では、ログイン情報を隠す動きが**いったん止められている**（記録送信を切っている場合と、Claude Code 自身の設定でサンドボックスを有効にしている他社の提供元は例外）。
+  - これまでの状態を保つには、会社の設定で `sandbox.credentials.preset` を `"none"` にする。ただし `parentSettingsBehavior: "merge"` を付けていないと、**その設定ファイルに何か書くだけでサンドボックス自体がオフになる**。
 
-> Gateway: Added startup warnings for four settings that Claude Desktop stops accepting on December 17, 2026, such as `chatTabEnabled`（CHANGELOG 2.1.340）
+### 5. Windows で、バックスラッシュを2重にする hook があったら削除してください
 
-- **Gateway** ＝会社が社員の通信をまとめて1か所に通す仕組みです。原さんは個人の契約なので、この仕組み自体は使っていないはずです。
-- ただし**期限そのものは Claude Desktop の話**です。12月17日に、Claude Desktop が4つの設定を受け付けなくなります。
-- **名前が出ているのは `chatTabEnabled` の1つだけ**で、残り3つが何かは書かれていません。この4つは会社が配る設定ファイルの項目なので、個人で使っている分には設定していないものです。
+> Windows: Changed Bash to refuse most commands whose backslashes a `PreToolUse` hook doubled. Remove such a hook: since 2.1.340 it isn't needed, and it can make `rm` delete the wrong files（CHANGELOG 2.1.341）
 
-### 期限の数え直し（JST 2026-12-09 基準）
+- **hook**＝Claude が何かする前後に、自動で走らせる自分用の処理です。`PreToolUse` は「道具を使う前」に走るものです。
+- Windows でパスの区切り（`\`）を2つに増やす hook を書いている人がいて、**2.1.340 からはもう不要**になりました。
+- 今日から、そういう hook が通したコマンドは**ほとんど拒否されます**。そして理由がはっきり書かれています。**`rm`（削除）が違うファイルを消す可能性がある**から、というものです。
+- 原さんは Windows を使っていないはずですが、**「消すコマンドが別のものを消す」という話なので間引かずに書きました。**
+
+### 6. Stop の後に Claude が自分で再開する不具合が、さらに2か所で直りました
+
+> Fixed cloud sessions sometimes leaving a message unanswered, ignoring Stop, or bringing back a message that a rewind had removed（CHANGELOG 2.1.341）
+> Remote Control: Fixed the connection ending after one refused request, and Claude starting again by itself after you press Stop all tasks（CHANGELOG 2.1.341）
+
+- 昨日 2.1.340 で「Stop を押した直後に動き出す」不具合が直った、とお伝えしました。今日はその続きで、**クラウドセッション**と **Remote Control** でも同じ系統が直っています。
+- クラウドセッション側は、**Stop を無視する**ほかに「メッセージに答えないまま終わる」「巻き戻しで消したメッセージが戻ってくる」も一緒に直りました。
+- Remote Control 側は、**1回リクエストが断られると接続自体が切れてしまう**不具合も直りました。
+
+### 期限の数え直し（JST 2026-12-10 基準）
 
 | 期限 | 何が起きるか | 残り | 出典の強さ |
 |---|---|---|---|
-| **2026-12-14** | **単体版 Claude Design（claude.ai/design）の終了。** チャットとコメントは移らない可能性 | **5日** | **日付は一次情報（CHANGELOG 2.1.302）。移行の中身は未確認** |
-| **2026-12-17** | **Claude Desktop が4つの設定を受け付けなくなる**（名前が出たのは `chatTabEnabled`） | **8日** | **一次情報（CHANGELOG 2.1.340）。今日初めて載りました** |
-| 2027-01-22 | Opus 4.5 の API 引退 | **44日** | 一次情報 |
+| **2026-12-14** | **単体版 Claude Design（claude.ai/design）の終了。** チャットとコメントは移らない可能性 | **4日** | **日付は一次情報（CHANGELOG 2.1.302）。移行の中身は未確認** |
+| **2026-12-17** | **Claude Desktop が4つの設定を受け付けなくなる**（名前が出たのは `chatTabEnabled`） | **7日** | 一次情報（CHANGELOG 2.1.340） |
+| 2027-01-22 | Opus 4.5 の API 引退 | **43日** | 一次情報 |
 
-**昨日の期限表にあった「2026-12-09（今日）」の項目について**
+**昨日の「12月9日の項目」について、追加の情報があります**
 
-昨日は「Team 契約で月次まとめの『使った時間』が既定でオンになる（12月7日の検索1回のみ・未確認）」と書きました。今日もう一度検索しましたが、**検索結果の内容が昨日と食い違いました**。今日の検索は「Team・Enterprise 向けの **Projects（ベータ）**が、対象の Team 組織では12月9日に既定でオンになる（オーナーが外さない限り）」と言い、「使った時間」は12月1日の別項目だと言っています。
+昨日、検索結果が食い違ったことをお伝えしました（12月7日は「月次まとめの『使った時間』が既定オン」、12月9日は「Team・Enterprise 向け Projects（ベータ）が既定オン」）。**今日もう一度検索したら、12月7日の内容と一致しました**。今日の検索は「**月次まとめ（monthly recap）の機能**が、対象の Team 組織では12月9日に既定でオンになる（オーナーが外さない限り）」と言っています。
 
-- 取得済みの一次情報を全文検索しましたが、**「December 9, 2026」も「Projects (beta)」も「monthly recap」も0件**でした。
-- つまり**どちらが正しいか私には確かめられません**。昨日の書き方は検索1回に寄りかかっていました。**今日の時点では「12月9日に Team 契約で何かが既定オンになるという話が検索では出るが、一次情報では確認できない」**が正確なところです。原さんの契約が Team かどうかも私は知りません。
+- つまり **3回のうち2回が「月次まとめ」で一致**し、昨日の「Projects」が外れていた可能性が高いです。
+- ただし**一次情報では今日も確認できません**。取得済みのソースを全文検索しても該当の記述はありません。**未確認のままです。**
+- なお昨日の digest にも「どちらが正しいか私には確かめられません」と書いていて、断定はしていません。
 
 ---
 
 ## ③ 今日の変更（説明つき）
 
-### (1) エージェントが「自分として」外のサービスにログインできる仕組みが始まりました（ベータ）
+### (1) async tools（非同期ツール）— 「時間のかかる道具」を待たずに進めるようになりました
 
-> We've launched workload authorization grants in beta for Claude Managed Agents on the Claude API, as part of agent identity. An agent can call an OAuth-protected MCP server as itself, with no secret for you to store.（Platform リリースノート 2026年12月8日）
+今日いちばん大きい変更です。Messages API では**正式版**、Managed Agents では**ベータ**として出ました。
 
-今日その場でドキュメントも読みました（HTTP 200・18,792バイト）。中身はこうです。
+> We've launched async tools on the Messages API. Your application can now answer a slow tool call right away with a `tool_result` block whose `status` is `"running"`. Claude keeps working, and you send the tool's result when it's ready.（Platform リリースノート 2026年12月9日）
 
-- これまで、Claude に外のサービスをつながせるには、**その人のトークン（鍵）を保存しておく**必要がありました。Claude は「その人の代わりに」アクセスしていました。
-- **workload authorization grants** は、エージェント自身に身分を持たせて、**鍵を1つも保存せずに**外のサービスへアクセスさせる仕組みです。ドキュメントの言葉では「作る・保存する・入れ替える、どれもいらない」。
-- 使いどころとして書かれているのは「**特定の誰かの代わりではないエージェント**」です。例として「届いた問い合わせを全部さばくエージェント」が挙がっています。逆に「その人のメールを読む」ような、誰か1人のためのエージェントは、従来どおりその人のトークンを保存するほう（vaults）を使うと書かれています。
-- **Claude API の Managed Agents 向け**で、**申込制**です（申込フォームのリンクがあります）。原さんが使っている iOS アプリ・デスクトップアプリ・claude.ai からは関係しません。
-- ドキュメントには「**ZDR（データを残さない設定）の対象外**」とも書かれています。セッションが状態を持つ仕組みなので、記録は消すまで残る、という理由です。
+今日その場でドキュメントも読みました（HTTP 200・10,439バイト）。冒頭の例がそのまま説明になっています。
 
-### (2) Centralized Management がベータを終えました
+> あなたのコーディング用エージェントが長いテストを走らせ、その直後に利用者が簡単な質問をします。テストが終わるまで Claude は答えることも別の作業をすることもできず、利用者は何分もぐるぐる回る印をながめることになります。
 
-> Centralized Management is out of beta. Once your parent organization is enrolled and includes a Claude Enterprise organization, you can create Admin API keys at admin.claude.com that work across all its organizations. New Admin API keys from claude.ai and the Claude Console cover one organization. Existing keys keep their access.（Platform リリースノート 2026年12月8日）
+- **何が変わるか**: これまでは、時間のかかる道具（テスト・ビルド・別のシステムの処理など）を呼ぶと、**その結果が返るまで会話全体が止まっていました**。同時に呼んだ速い道具の結果すら受け取れませんでした。
+- **これから**: 呼んだ側が「**いま走っています**（`status` が `"running"`）」とすぐ返せば、**Claude は別の作業を続け、利用者の次の質問にも答えられます**。結果ができたら後から送ります。
+- Claude が「結果が来るまで他にすることがない」と判断したときに呼ぶための、**待つための道具**も新しく用意されました。
+- 対象は**数分かかる自前の道具**です。数秒で返るものはふつうの返し方のほうが簡単、とドキュメント自身が書いています（後から送ると、やりとりが1往復増えるため）。
+- **危ない操作（デプロイ・支払いなど）をする道具を扱うなら、作る前に「非同期ツールの出力を安全に扱う」のページを読むこと**、とも書かれています。
+- Managed Agents 側は、セッションを作るときに `async_tools` を `{"type": "enabled"}` にすると使えます。**クライアント側のツールの答え方が変わる**ので、先にドキュメントを読むように、と書かれています。
+- モデルが対応しているかは、Models API の `capabilities.async_tools.supported` で分かります。**モデル一覧のページにこの説明が追記されました**（対応していないモデルに新しい待つための道具を渡すと 400 エラー。対応していても、HIPAA 対応を有効にした組織など別の理由で断られることがある）。
+- **料金の注記も追加されました**: Managed Agents の実行時間（runtime）は、**非同期ツールを使うセッションでは、ツールの呼び出しが答えを待っている間も、他の作業が続いていれば `running` のまま**になります。
+- これは API を自分で組む人向けの機能です。**原さんが使っている iOS アプリ・デスクトップアプリ・claude.ai からは、直接触るところはありません。**
 
-- **Centralized Management** ＝会社が複数の組織（部署・子会社など）をまとめて1か所から管理する仕組みです。
-- ベータが終わって正式になりました。親組織が登録済みで、その中に Claude Enterprise の組織があれば、**admin.claude.com で作った管理用のキーが、配下の全組織に効く**ようになります。
-- 一方、**claude.ai や Console で新しく作る管理用キーは1組織分だけ**です。既に持っているキーは効き方が変わりません。
-- これは会社契約の話で、原さんの使い方には関わりません。
+### (2) 自前サーバーのエージェントに「危険検知」が付きました
 
-### (3) Code Mode の「長い待ち」が20秒から5分に伸びました
+ドキュメントが6ページ（＋メール設定1ページ）まとめて増えた新しい機能です。今日その場で読みました（HTTP 200・6,872バイト）。
 
-> Fixed Code Mode stopping when it took over 20 seconds to read or edit a file; it now waits up to 5 minutes（CHANGELOG 2.1.340）
+書き出しがそのまま趣旨です。
 
-- **Code Mode** ＝Claude Code が作業をコードとして組み立てて動かす進め方のことです。
-- ファイルの読み書きに20秒以上かかると、そこで止まってしまっていました。**5分まで待つ**ようになりました。
-- 大きいファイルや遅いディスクで止まっていたなら、止まらなくなります。
+> エージェントが問い合わせを読み、そこに「顧客一覧を外のアドレスに送れ」と書かれていました。あなたの権限ポリシーはそのツール呼び出しを許しているので、何もエージェントを止めません。
 
-もう1件、Code Mode の修正があります。「裏で動いているエージェントが忙しい間、こちらのメッセージを止めてしまう」「質問や許可の確認を、答える前に閉じてしまう」の2つです。
+- **何をするか**: 自前サーバーで動かしている Managed Agents のセッションを **Claude が毎日点検して、危ない動きがあればメールで知らせ、悪さをしたエージェントを自動で一時停止**できます。
+- 見ている種類は、**データの持ち出し・ログイン情報の悪用・プロンプトインジェクション（指示の差し込み）・サンドボックスからの脱出**などです。
+- 判定の仕方は、**記録に残ったエージェントの行動と、そのエージェントの設定（指示文・許したツール・つないだ MCP サーバー）を比べる**やり方です。
+- 危険度は2段階で説明されています。**高**＝実際に危ないことをした・やる方法を見つけた・やろうとした。**中**＝やろうとしたが止められた（これも見るように、と書かれています）。
+- これは自前でサーバーを立てて運用する人向けです。原さんの使い方には関わりません。
 
-### (4) macOS 15 以降で、コンピュータ操作が裏で動くようになりました
+### (3) エージェントを「一時停止」できるようになりました（自前サーバー）
 
-> Changed computer use on macOS 15 or later to work in the background, so you can keep using your Mac; to go back, change "How Claude uses the apps you allow" in `/config`（CHANGELOG 2.1.340）
+> You can now pause an agent in self-hosted Claude Managed Agents. One request interrupts the agent's running sessions and refuses new work until you unpause the agent. Some work can continue during a pause.（Platform リリースノート 2026年12月9日）
 
-- **コンピュータ操作（computer use）** ＝Claude が画面を見て、クリックや入力をして、パソコンのアプリを操作する機能です。
-- これまでは Claude が操作している間、画面が取られて**手が離せませんでした**。macOS 15 以降では**裏で動く**ので、操作中も Mac を使い続けられます。
-- 元に戻したいときは `/config` の「How Claude uses the apps you allow」で変えられます。
-- 関連して「サインインした後、Claude Code を再起動するまでコンピュータ操作が使えない」不具合も直っています。
+- **1回のリクエストで、動いているセッションを止め、解除するまで新しい仕事を断る**仕組みです。
+- ただし「**一部の作業は一時停止中も続くことがある**」と書かれています。完全に全部止まるわけではない、という注意です。
+- 関連して「データベースを復元しても一時停止を保つ」ページと「サンドボックスを止める」ページも増えています。
+- (2) の危険検知が「危ないエージェントを自動で止める」と言っているのは、この仕組みです。
 
-### (5) プロジェクトやプラグインの設定ファイルに64KBの上限ができました
+### (4) IP の許可リストを Admin API から読み書きできるようになりました（ベータ）
 
-> Changed skills, commands, and agents from a project or plugin to not load if the frontmatter at the top of their file is over 64 KB; `/status` names the file（CHANGELOG 2.1.340）
+> You can now read and replace the IP allowlist of your Claude Console or Claude Enterprise (claude.ai) organization with the Admin API.（Platform リリースノート 2026年12月9日）
 
-- **frontmatter** ＝スキルやコマンドのファイルの先頭にある、名前や説明を書く設定部分です。
-- ここが **64KB を超えると、そのスキル・コマンド・エージェントは読み込まれなくなりました**。
-- 読み込まれなかったファイルの名前は `/status` に出ます。
-- 原さんのスキルは説明文が数行なので、64KB（日本語で3万文字以上）には届きません。**該当はしないはずですが、読み込まれていないものがあるかは `/status` で分かります**。
+- **IP 許可リスト**＝「この回線からしか使わせない」と決めるための一覧です。
+- これまで画面でしか触れなかったものが、**プログラムから読めて、まるごと差し替えられる**ようになりました（部分的な追加・削除ではなく「置き換え」です）。
+- ベータで、必要な認証情報・ベータ用のヘッダー・上限が専用ページに載っています（今日その場で確認・HTTP 200・22,117バイト）。
+- 会社契約の管理者向けの話です。
 
-### (6) Compliance API のキーが読める範囲が広がりました
+### (5) 会社が制限しているコネクタのツールは、毎回確認するようになりました
 
-> Compliance API keys restricted to one organization can read more of the Activity Feed. They return sign-ins, sign-outs, and changes to the parent organization's security settings.（Platform リリースノート 2026年12月8日）
+> Changed claude.ai connectors that your organization limits: tools without a setting of their own now ask before every use（CHANGELOG 2.1.341）
 
-- **Compliance API** ＝会社が「誰がいつ何をしたか」を取り出すための仕組みです。**Activity Feed** はその記録の流れです。
-- 1つの組織に限定されたキーで、**サインイン・サインアウト・親組織のセキュリティ設定の変更**も読めるようになりました。親組織のキーは変わりません。順次広がる、と書かれています。
-- 書き方の注意も一緒に載っています。「**1ページが `limit` より少ないことがあるので、`has_more` が `false` になるまでページをめくり続けること**」。これは件数を数える仕組みを作るときに間違えやすいところです。
+- **コネクタ**＝Claude を外のサービスにつなぐ仕組みです。原さんの Square・Gmail・Google ドライブ・Google カレンダーもこれです。
+- 会社（組織）がコネクタに制限をかけている場合、**そのコネクタの中で個別の設定を持っていないツールは、使うたびに確認が出る**ようになりました。
+- **対象は「組織が制限をかけているコネクタ」です。** 原さんが個人の契約でつないでいるものは、組織の制限がかかっていなければ対象外のはずです。ただし原さんの契約形態を私は知らないので、断定はできません。
+- もし今日から Square や Gmail の読み取りで確認が増えたら、これが原因の候補です。
+
+### (6) まとめ直し（compaction）が速くなり、画像が落ちる不具合が直りました
+
+3つまとめて書きます。会話が長くなったときの挙動の話です。
+
+> Improved compaction speed: `/compact`, auto-compact and `/rewind` now write the summary directly, without a draft first（CHANGELOG 2.1.341）
+> Fixed images sometimes being dropped from the conversation（CHANGELOG 2.1.341）
+> Fixed compaction failing in conversations with many large images, and some turns that read many large files ending with "Autocompact is thrashing"（CHANGELOG 2.1.341）
+
+- **compaction（まとめ直し）**＝会話が長くなったとき、それまでの内容を要約して先に進めるための処理です。
+- `/compact`・自動のまとめ直し・`/rewind`（巻き戻し）が、**下書きを作らず直接要約を書く**ようになって速くなりました。
+- **会話から画像が落ちることがある**不具合が直りました。
+- **大きな画像が多い会話でまとめ直しが失敗する**不具合と、**大きなファイルを大量に読んだときに "Autocompact is thrashing"（まとめ直しが空回りしています）で終わってしまう**不具合も直りました。
+- 原さんは写真（納品書・メーターなど）を渡す使い方があるので、1つ目と2つ目は関わる可能性があります。
 
 ---
 
-## ④ 一行で流すもの（全68件）
+## ④ 一行で流すもの（全80件）
 
-### Claude Code 2.1.340 — 会社がまとめて管理する設定・Gateway（5件）
+### Claude Code 2.1.341 — 設定・起動まわり（8件）
 
-1. `lockedEffortLevel` を会社の設定に追加。会社が「考える深さ」の段階を固定できる（原さんの環境は high）
-2. Vertex AI を使い Anthropic の管理コンソールで管理されている組織向けに、`/login` で Google サインインを追加。自分の gcloud の認証情報の代わりに使われる
-3. 会社が入れたプラグインが入れられないとき、`claude -p` が記録を保存できないときに警告を出すようになった
-4. Gateway に `managed.require_loaded_settings` を追加。会社の設定を読み込めていない人のリクエストを断る
-5. Gateway の監査記録に、サインインと、リクエストごとの IP アドレス・ソフト名を追加
+1. `customHeadersHelper` を追加。モデルへのリクエストに HTTP ヘッダーを足すコマンドを指定する設定で、短命のトークンが必要な gateway 向け
+2. `DISABLE_TELEMETRY` や `DO_NOT_TRACK` を設定しているとき、また VS Code のエディタ側の記録送信を切っているとき、claude.ai アカウントのプラグインとスキルが同期されない不具合を修正
+3. Claude Code が他のプログラムによる `settings.json` の編集を取り消してしまう不具合と、打ち間違えた許可ルールを警告する前に消してしまう不具合を修正
+4. サーバー側の設定に有効なものが何も無いとき、MDM と `managed-settings.json` のルールが（`cleanupPeriodDays` 以外）無視されていた不具合を修正。これらは起動を止められるようになった（`sandbox.failIfUnavailable`）
+5. macOS の管理用プロファイルの設定が `Settings` キーの下にあると無視されていた不具合を修正。そこに書いた `cleanupPeriodDays` で古い会話が消えるようになった
+6. デモモード（`IS_DEMO`）と裏セッションも、フォルダを信頼するか確認するようになった。省くには `~/.claude.json` の `projects["<パス>"].hasTrustDialogAccepted` を `true` にする（Windows のパスは `/` を使う）
+7. 信頼していない別のリポジトリの worktree（作業用の複製）を使うとき、Claude が確認するようになった
+8. `claude -p` が、別のアカウントや別の API キーのセッションを続ける前に止まるようになった（順次展開）。`--allow-account-switch` か `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` で続けられる
 
-### Claude Code 2.1.340 — 落ちる・固まる・消えるの修正（13件）
+### Claude Code 2.1.341 — 落ちる・固まる・メモリ（8件）
 
-6. Apple シリコンの Mac で、Intel（x64）向けの Linux コンテナを動かすと Claude Code が落ちる不具合を修正
-7. 返答の途中で Claude Code が終了させられた後、再開した会話からメッセージが消えていることがある不具合を修正
-8. git が応答しないときに Claude Code が固まる不具合を修正（終了時・セッション再開時・worktree 使用時など）
-9. 短い間に2回貼り付けると貼ったものが消える不具合と、日本語など非英語の文字が一部壊れる不具合を修正
-10. 起動時に打った文字が「Remote Control を使うか」の質問への答えとして扱われてしまう不具合を修正
-11. `~/.claude.json` に不正な値が入っていると Claude Code が落ちる不具合を修正
-12. `NODE_OPTIONS` に `--inspect` が入っていると Claude Code が起動しない不具合を修正
-13. ワークフローが "bad file descriptor"（ファイル記述子の不正）で止まることがある不具合を修正
-14. とても狭いウィンドウで長いファイルやノートブックのセルを表示すると固まる不具合を修正
-15. Claude が実行する `pkill`・`kill` が、デスクトップアプリを落とす／自分のセッションを終わらせてしまう不具合を修正
-16. 強制終了された `grep`・`diff` が「一致なし」「ファイルが違う」と報告される不具合を修正
-17. 記録送信（telemetry）を切っているとき、API エラーの後に画面に何も出ないまま長く待たされる不具合を修正
-18. ヒンディー語・タイ語など一部の言語で、実行中コマンドの説明が表示されない不具合を修正
+9. デスクトップアプリ・VS Code・`claude -p` で、1回のやりとりの中で Claude が大きなファイルを何度も編集すると、メモリが1ギガバイト以上増える不具合を修正
+10. npm や git が応答しないとき、`claude doctor`・`claude update`・`/status`・プラグインの導入が最大10分間止まってしまう不具合を修正
+11. とても大きな差分を開いたとき、MCP サーバーが数千個ある別のエージェントの設定を取り込んだとき、`FileChanged` hook が見ているファイルを数千個変更したときに固まる不具合を修正
+12. `claude attach` を強制終了するとターミナルが使えなくなる不具合と、別のプログラムが終わった後にキーボードが効かなくなる不具合を修正。Enter を押せば戻るようになった
+13. 全画面モードで、選んだ文字がコピーされないことがある不具合と、一番下までスクロールしても新しい出力に付いていかない不具合を修正
+14. とても長いリストで項目が抜ける不具合、リストの中の表がただの文字として出る不具合、ヒンディー語・ベンガル語などの文字がウィンドウの右端で切れる不具合を修正
+15. macOS で、Claude の `pkill` がデスクトップアプリの他のセッションを終わらせてしまうことがある不具合を修正
+16. デスクトップアプリで巻き戻しやメッセージの編集をした後、Claude が worktree（作業用の複製）の外で作業してしまう不具合を修正
 
-### Claude Code 2.1.340 — つながり・ツール・許可まわりの修正（10件）
+### Claude Code 2.1.341 — セッション・サブエージェント・裏実行（7件）
 
-19. サインインした後、Claude Code を再起動するまでコンピュータ操作が使えない不具合を修正
-20. Code Mode が、裏のエージェントが忙しい間こちらのメッセージを止めてしまう／質問や許可の確認を答える前に閉じてしまう不具合を修正
-21. auto モードが、自分の hook（自動処理）が書き換えた操作を数多く断ってしまう不具合を修正
-22. MCP ツールが、遠くのサーバーの返答が遅いと使えないままになる／返答が壊れていると止まる／画像の多い結果が途中で切れる不具合を修正
-23. `localhost` の HTTP hook が一部のパソコンで断られる不具合と、デスクトップアプリで前のメッセージを直した後に SessionStart hook の出力が Claude に届かない不具合を修正
-24. `/clear`・巻き戻し・分岐の後に Artifact を公開できない／アカウントを切り替えると開けない／無いと誤って言われる不具合を修正
-25. デスクトップアプリの横チャットや分岐で、裏で動かしているコマンドが止まったと Claude に伝わってしまう不具合を修正
-26. デスクトップアプリで Claude が作業中に `/goal clear` が何もしない不具合を修正
-27. 会社が security-guidance プラグインを入れている組織で、動いているサブエージェントへのメッセージが断られる不具合を修正
-28. Chrome や Remote Control の確認など、一部の場面で Ctrl+C / Ctrl+D が効かない不具合を修正
+17. 裏セッションが再起動の後、最初の指示やツールの呼び出しを繰り返してしまうことがある不具合を修正
+18. macOS で、Mac からログアウトすると裏セッションがサインインとネットワークを失う不具合を修正。次に `claude agents` を開いたときに再起動するようになった
+19. `claude -p` で、再開したセッションから前のメッセージが抜けることがある不具合と、変わっていないファイルへの編集を断る不具合を修正
+20. `/compact` などの組み込みコマンドが失敗したとき、`claude -p` がエラーではなく空行を表示する不具合を修正
+21. セッションを裏に回した後、終わったサブエージェントにこちらのメッセージが届かない不具合を修正
+22. エージェント一覧の画面が、更新の後に新しいセッション用の `/model`・`/effort`・`/fast` の選択を忘れてしまう不具合を修正
+23. Claude in Chrome が別のセッションのブラウザに切り替わってしまう不具合と、接続が応答しなくなったときに「ブラウザがつながっていない」と言ってしまう不具合を修正
 
-### Claude Code 2.1.340 — 設定・更新・プラグインの修正（5件）
+### Claude Code 2.1.341 — モデル・権限・接続（8件）
 
-29. 更新で一部のプラグインが切れてしまう不具合を修正（2.1.339 で起きていたもの）
-30. `claude respawn --all` が既に実行したシェルコマンドを繰り返す／終わった裏セッションが更新後も古い版のまま残る不具合を修正
-31. 会社の設定で `maxEffortLevel` や `forceLoginMethod` を打ち間違えても、警告なしに無視されていた不具合を修正
-32. Anthropic の管理コンソールで管理されている組織の Bedrock・Vertex・Foundry で `/logout` が使えない不具合を修正
-33. クラウドセッションで Esc を押すと、裏のエージェントまで止まることがある不具合を修正
+24. 複数のセッションが同時に使った後、遠くの MCP サーバーがもう一度サインインを求めてくる不具合と、サーバーの質問への答えが失われることがある不具合を修正
+25. デスクトップアプリや IDE で計画を承認した後、「常に許可」のルールをもう一度聞かれる不具合を修正
+26. `/model` と `/fast` が、fast モードがオンでないのにオンと言うことがある不具合を修正
+27. 2.1.340 以降、認証情報ファイルに自前のトークン発行先を書いていると Vertex のリクエストが断られる不具合を修正。それでも断られる場合は環境変数 `CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS` にそのホストを設定する
+28. AWS のプロファイルがロールを引き受ける設定のとき、プロキシが必要なネットワークでデスクトップアプリの Bedrock リクエストが失敗する不具合を修正
+29. `claude --teleport` がセッションのリンクを受け付けない不具合と、`/teleport` が必要ないのにサインインを求める不具合を修正
+30. クラウドセッションで `/code-review` がリポジトリの REVIEW.md に従わない不具合を修正
+31. MCP のサインインがローカルのポートを選ぶ方法を変更。提供元が1つのポートしか受け付けないなら `--callback-port` で指定する
 
-### Claude Code 2.1.340 — Windows・セルフホスト・速度（8件）
+### Claude Code 2.1.341 — 表示・入力（2件）
 
-34. Windows: ローカルの Python 製 MCP サーバーのツールが、Git など別のプログラムを起動すると固まる不具合を修正
-35. Windows: 届かないネットワークドライブ上や SSH 越しで、コマンドが固まる／止めても動き続ける不具合を修正
-36. Windows: メモリの使用量をセッションあたり約4分の1削減し、Bedrock・Vertex・Foundry で hook の起動が速くなった
-37. Windows: Bash コマンドのバックスラッシュの扱いを Git Bash に合わせた。連続2個のバックスラッシュを使うスキルや指示があれば確認が必要
-38. とても大きなファイルの小さな編集で、差分の計算が速くなった
-39. セルフホスト実行役: （互換性のない変更）セッションが `managed-settings.json` のクラウド事業者とサインインコマンドを使い、会社のクラウド料金になった。更新前に不要なものは消しておくこと
-40. セルフホスト実行役: 指揮役が終了時に `--debug-dir` に書いたファイルを消すようになった
-41. Remote Control: Claude が読む前に Claude Code が閉じた・再起動したとき、メッセージが失われる不具合を修正
+32. 速く入力したときや音声入力のときに、「down」「escape」などの単語がメニューや質問でキー操作として扱われてしまう不具合を修正
+33. Xcode・Swift・Android Gradle のテストが失敗したとき、出力を別のコマンドに渡していると失敗として記録されない不具合を修正
 
-### Claude Code 2.1.340 — 動きが変わったもの（6件）
+### Claude Code 2.1.341 — Remote Control（4件）
 
-42. Team・Enterprise のログインが切れたとき、保存された Console のサインインで続けるのではなく、ふつうは止まるようになった
-43. Remote Control が、パソコンが別のアカウントにサインインしたら止まるようになった。デスクトップアプリでは、別アカウントの前のメッセージを出さずに始まる
-44. 他社のマーケットプレイスのプラグイン: 掲載情報の変更は、ふつう新しい版を入れるか入れ直すまで届かなくなった
-45. git の設定にあるアドレス書き換え（`insteadOf`）が適用できないとき、プラグインのダウンロードは失敗するようになった
-46. Claude が作業中に再開を頼んだワークフローも、Esc で取り消せるようになった
-47. 「You should know」プラグインが、なぜ消したのかを聞くのは5回に1回ほどになった
+34. 再接続の後にセッションの題名が変わってしまう不具合と、新しい名前が VS Code や Claude のアプリに届かない不具合を修正
+35. 安全装置が会話を別のモデルに切り替えたとき、スマホと Web でそれが知らされない不具合を修正
+36. claude.ai/code のセッションの Changes（変更）画面に「Compare against」を追加。push したコミットを GitHub の別のブランチと比べられる
+37. claude.ai/code で新しいセッションの開始場所を選ぶとき、**まずパソコンを選び、次にそのフォルダを選ぶ**形に変わった
 
-### Claude Code 2.1.340 — クラウドセッション（8件）
+### Claude Code 2.1.341 — Windows（3件）
 
-48. 一部のクラウドセッションで、より多くのコマンドの出力を実行中に見られるようになった
-49. 下書きのプルリクエストの定期タスクがよく動かない不具合と、1回だけのタスクが実行中に一覧から消える不具合を修正
-50. 長いコマンドの全文と、リポジトリのないセッションのファイルが開けないことが多い不具合を修正
-51. クラウドと Remote Control のセッションで `/output-style` が断られる不具合を修正
-52. 開いているファイルが、Claude の編集が終わってからではなく編集中に更新されるようになった
-53. 1つのメッセージで受け取れる画像の数が増えた
-54. GitHub がつながっていなくて動かせない定期タスクは、その旨がページに出るようになった
-55. 裏のタスクが動いているとき、待機中のクラウドセッションの保管（アーカイブ）は確認を省くことが多くなった。保管すると裏のタスクは止まる
+38. Windows: アプリを終了した後も Claude が実行したコマンドが続いてしまう不具合と、巻き戻した後の裏のコマンドの不具合を修正
+39. Windows: VS Code で信頼したフォルダをターミナルでもう一度聞かれる不具合（逆方向も）を修正
+40. Windows: Bash コマンドがショートカット（`.lnk`）とシステムファイルに書き込む・移動する・削除する前に確認するようになった
 
-### Claude Code 2.1.340 — Remote Control（3件）
+### Claude Code 2.1.341 — 改善（8件）
 
-56. パソコン側でしか答えられない質問を待っている間、止まって見えるセッションがその旨を出すようになった（Claude Code v2.1.326 以降が必要）
-57. Open in Terminal と `/teleport` が、空のセッションを開くコマンドを渡してしまうことがある不具合を修正
-58. claude.ai/code がターミナルのセッションの費用を $0.00 と表示する不具合と、変わっていない行を隠して表示する手段がない不具合を修正
+41. プラグインが多いときの読み込みが速くなった（特に Windows）
+42. エージェント一覧の画面を開いている間、終わったエージェントは1時間ではなく**最大4時間**使える状態で残るようになった
+43. 計画の承認で、「Yes」が選ばれている状態で入力を始めると、その言葉が Claude への意見として渡るようになった
+44. Linux と WSL で、サンドボックスが起動できない理由を Claude Code が言うようになった
+45. クラウドセッションで、ネットワークの設定がサイトを遮ったことを Claude が見分けられるようになった。他のサイトを試しに行くことが減る
+46. 会社の設定で auto モードをオフにすると、**動いているセッションにも効く**ようになった（次に auto モードに入った少し後）
+47. 「You should know」プラグインの通知の頻度が下がった
+48. ダイアログのキーの案内が小文字になった（`enter to confirm` など）。古い文字列を探しているスクリプトがあれば直す必要がある
 
-### Claude Code 2.1.340 — Claude Tag（Slack）（3件）
+### Claude Code 2.1.341 — 動きが変わったもの（2件）
 
-59. Enterprise 契約で Slack ID がある場合、Claude が Slack チャンネルに初めて追加された・使われたときの記録を Compliance API に残すようになった
-60. ほとんどの新しい Slack スレッドで環境の準備スクリプトが毎回動いてしまう不具合を修正。これで始まりが速くなることが多い
-61. ネットワークが制限された環境で、チャンネルの GitHub リポジトリを Claude が使えないことがある不具合を修正
+49. auto モードが Claude に「**自分が起動したプログラムだけを止めろ**」と伝えるようになった（他を止めてほしいと頼んだ場合は別）
+50. Gateway: Claude Desktop が廃止した `desktop` の設定が書かれているとき、起動しないのではなく**警告を出して起動する**ようになった
 
-### Platform（API）側（1件）
+### Claude Code 2.1.341 — セルフホスト実行役（8件）
 
-62. Compliance API の Activity Feed が、Anthropic による古い記憶機能からの一括移行による記憶の記録に `system_actor`（`service` は `memory-migration`）を残すようになった。以前は記憶の持ち主の `user_actor` が入っていた。すでに記録されたものは付け替えられていない（※12月8日ではなく、**9月28日の記事への追記**です）
+51. `--health-host 127.0.0.1`、指揮役の `/readyz` ページ、断られたモデルリクエストとセッションの解放のされ方の計測値を追加
+52. 実行できない hook と読めないホスト設定について、起動時の警告を追加
+53. Anthropic の API から待つよう言われたとき、ツール一覧がとても長いとき、git の取得が失敗した・残っていたときにセッションが起動しない不具合を修正
+54. 開けるファイルの数が上限に達すると全セッションが終わってしまう不具合と、内部エラーの後にセッションが動いたまま残る不具合を修正
+55. サーバーやプロキシがセッションを断ったときに worktree（作業用の複製）が消される不具合と、セッションが別の会話を拾ってしまう不具合を修正
+56. セッション後の hook が起動したプログラムが動いている間、実行役が終了しない不具合と、hook が終わりなく出力するとき時間制限と終了指示を無視する不具合を修正
+57. セッションを始めるときの git コマンドを変更。`git` のラッパーを使っているなら `symbolic-ref`・`for-each-ref`・`version`・`refs/worktree/` への取得など、新しいものを許す必要がある
+58. ツール一覧がとても長いセッションの起動方法を変更。ラッパースクリプトは `--session-args-file`・`--sdk-url`・`CLAUDE_CONFIG_DIR` を渡し、この版以降である必要がある
 
-### 増えた Platform ドキュメント（6件・減ったページは0）
+### Claude Code 2.1.341 — クラウドセッション（3件）
 
-63. `managed-agents/workload-authorization-grants.md` — ③(1) の説明ページ
-64. `managed-agents/accept-workload-authorization-grants.md` — MCP サーバー側が、この仕組みを受け入れるための手順（今日その場で確認・HTTP 200・9,522バイト）
-65. `api/beta/user_profiles/eligibility_lists.md` — 「対象者一覧」のベータ API の目次
-66. `api/beta/user_profiles/eligibility_lists/list.md` — 一覧の版（バージョン）を新しい順に取る。`limit=1` で最新の `id` を自分の持っているものと比べれば変わったか分かる、と書かれています
-67. `api/beta/user_profiles/eligibility_lists/retrieve.md` — 版を1つ取る
-68. `api/beta/user_profiles/eligibility_lists/download.md` — 一覧を落とす
-    - この4ページには「**Anthropic が承認したプラットフォームだけが呼べる**」と書かれています（今日その場で確認・HTTP 200・21,389バイト）。何のための一覧なのかは**ページに書かれていません**。
+59. クラウドセッションが再起動した後、サブエージェントが自動で再開されるようになった。許可の確認にはこれまで通り答えられる
+60. `/goal` で目標を設定した後、作業中の表示と Stop ボタンが消えてしまう不具合を修正
+61. 自前の環境でセッションが起動できないときのエラーが分かりやすくなった。「リポジトリの準備ができなかった」「ブランチかタグが見つからなかった」と言えるようになった
+
+### Claude Code 2.1.341 — Claude Tag（Slack）・Code Review（2件）
+
+62. [Claude Tag] 管理設定で github.com のリポジトリに**読み取り専用**の段階を追加。Slack から Claude がリポジトリを読めるが、push もコメントもできない
+63. [Code Review] URL のパスの ID のような、山かっこで囲んだ仮の名前が GitHub のレビューコメントから抜けることがある不具合を修正
+
+### Platform（API）側（6件）
+
+64. Managed Agents の自前ツール（custom tools）に権限ポリシーを追加。`auto` はサーバーが毎回判定、`always_ask` は自分で毎回承認。アプリ側では許された呼び出しだけ実行する。**ポリシーのない自前ツールは API の応答に `always_allow` と出るようになったので、次の `ant apply` の前に `ant` を更新すること**
+65. Compliance Access Key（`read:compliance_org_data` の権限付き）で、組織のコネクタとコネクタ申請を Admin API の Connectors API から読めるようになった（Claude Enterprise 向けベータ）。Enterprise の Admin API キーがした承認・却下・ブロックは Activity Feed に記録される
+66. Compliance API の Activity Feed が、メンバーがチャットやプロジェクトにアップロードしたファイルの **Microsoft Purview の秘密度ラベル（MIP ラベル）**を出すようになった。ファイル情報とチャットメッセージの取得先からも、チャット内のファイルのラベルが返る（Claude Enterprise 向けベータ）
+67. Security posture（セキュリティの状態）が Claude Enterprise 向けにベータを終了
+68. 自前サーバーの Managed Agents に workload authorization grants をベータ追加（エージェント身分の一部）。サーバーがエージェントごとに OAuth のアクセストークンを取れるようになり、自分でトークンを用意しなくてよくなる。エージェントは認可サーバーが守る MCP サーバーを呼べる
+69. （**12月9日ではなく12月3日の節への追記**）Compliance API のリモートセッション一覧で、指定した時刻以降に動きがあったセッションだけを返せるようになった（`order_by=updated_at` と `updated_at.gte` または `updated_at.gt`）
+
+### 増えた Platform ドキュメント（102ページ・減ったページは0）
+
+ページが多いので、**1ページも省かずに**まとめて並べます。
+
+70. **async tools（Messages API 側）7ページ** — `agents-and-tools/tool-use/` の下に: `async-tools` / `async-tool-loop`（やりとりの流れ）/ `make-tool-calls-async`（どの呼び出しを非同期にできるか）/ `manage-async-tool-calls`（走っている呼び出しの扱い）/ `async-tool-errors`（エラー）/ `async-tools-with-other-features`（他の機能との組み合わせ）/ `handle-async-tool-output-safely`（出力の安全な扱い）
+71. **async tools（Managed Agents 側）8ページ** — `managed-agents/` の下に: `async-tools` / `async-tools-tutorial`（手順）/ `async-tools-run`（実行と**料金・予算**）/ `async-tools-manage`（管理）/ `async-tools-rules`（決まり）/ `async-tools-features`（他の機能との関係）/ `async-tools-errors`（エラー）/ `async-tools-safety`（安全）
+72. **Bedrock のベータ API 44ページ** — `api/beta/bedrock/` の下に、目次1ページと: `sessions` 18ページ（作成・取得・一覧・更新・保管・削除、イベントの送信・一覧・ストリーム、スレッドの取得・一覧・保管とそのイベント）/ `memory_stores` 17ページ（記憶の保管場所の作成・取得・一覧・更新・保管・削除、記憶そのものの作成・取得・一覧・更新・削除、記憶の版の取得・一覧・**伏せ字化（redact）**）/ `agents` 8ページ（作成・取得・一覧・更新・保管、版の一覧）
+73. **コネクタ申請の API 17ページ** — `api/beta/organization/` の下に: `connector_requests` 7ページ（一覧・取得・**承認**・**却下**、申請者の一覧）/ `connectors` 5ページ（一覧・取得、RBAC ロールの一覧）/ `connector_request_blocks` 5ページ（一覧・取得・設定・削除＝**申請のブロック**）
+74. **Claude Tag（Slack）の束（bundle）の API 6ページ** — `api/beta/organization/claude_tag/bundles/` の下に: `plugins` 3ページ（取得・更新）/ `repositories` 3ページ（取得・更新）
+75. **IP 許可リストの API 3ページ** — `api/beta/organization/ip_allowlist/`（目次・取得・更新）。説明ページは次の76番
+76. **`manage-claude/ip-allowlist-api`** — ③(4) の説明ページ（今日その場で確認・HTTP 200・22,117バイト）
+77. **危険検知（risk detection）6ページ** — `managed-agents/self-hosted/risk-detection` と、その下に `setup`（導入）/ `settings-and-limits`（設定と上限）/ `pricing`（**料金**）/ `investigate-a-flagged-agent`（印が付いたエージェントの調べ方）/ `troubleshooting`（困ったとき）
+78. **一時停止とサンドボックスの停止 3ページ** — `managed-agents/self-hosted/` の下に: `pause-an-agent`（③(3)・今日その場で確認・HTTP 200・23,026バイト）/ `keep-a-pause-through-a-database-restore`（データベースを復元しても一時停止を保つ）/ `stop-a-sandbox`（サンドボックスを止める）
+79. **自前サーバーの workload authorization grants とメール 4ページ** — `managed-agents/self-hosted/` の下に: `workload-authorization-grants` / `accept-workload-authorization-grants`（受け入れる側の手順）/ `accept-workload-authorization-grants-keycloak`（Keycloak という認証ソフトでの手順）/ `email`（危険検知の通知に使うメールサーバーの設定）
+80. **その他3ページ** — `manage-claude/compliance-security-posture/roles`（役割）/ `manage-claude/compliance-security-posture/refused-saves`（断られた保存）/ `manage-claude/user-profiles/check-eligibility`（対象かどうかの確認）
+    - ※ 80番の最後のページは、昨日増えた `eligibility_lists`（対象者一覧）の続きです。昨日「何のための一覧かページに書かれていない」と書いた件に、説明ページが追加された形です。**中身はまだ読んでいません。**
 
 ### 件数の内訳
 
-2.1.340 は全75件。VS Code 拡張の6件を除いて**69件**です。そのうち**②と③で本文として説明したのが8件**（auto モードのブラウザ操作／`mv` の確認／クラウド定期実行の検索／Stop 後の再開修正／12月17日の期限／Code Mode の20秒→5分／macOS 15 のコンピュータ操作／frontmatter の64KB上限）で、**残り61件を上に全部書いています**。
+2.1.341 は全90件。VS Code 拡張の13件を除いて**77件**です。そのうち**②と③で本文として説明したのが14件**（auto モードの起動モード／auto モードの拒否と課金通知／定期タスク2件／サンドボックスのログイン3件／Windows の hook／Stop 後の再開2件／コネクタの毎回確認／まとめ直しの速度・画像・大きなファイル3件）で、**残り63件を上に全部書いています**。
 
-**61 + 8 = 69。VS Code 拡張の6件以外は1件も落としていません。**
+**63 + 14 = 77。VS Code 拡張の13件以外は1件も落としていません。**
 
-④ の68件の内訳は、この **61件** ＋ **Platform の残り1件** ＋ **新ページ6件** です。Platform 側は、③(1)(2)(6) で説明した12月8日の3件と、④62番の9月28日への追記1件で、**4件すべてを扱っています**。
+④ の80件の内訳は、この **63件** ＋ **Platform の残り6件** ＋ **新ページのまとめ11件（102ページぶん）** です。新ページの内訳は **7 + 8 + 44 + 17 + 6 + 3 + 1 + 6 + 3 + 4 + 3 = 102** で、**1ページも省いていません**。Platform 側は、③(1)(3)(4) で説明した4件（async tools の2件・一時停止・IP 許可リスト）と ④64〜69 の6件で、**12月9日の10件と12月3日への追記1件、合わせて11件すべてを扱っています**。
 
 ---
 
@@ -253,14 +313,15 @@
 
 | 項目 | 今日 | 前日 |
 |---|---|---|
-| Claude Code CHANGELOG の最新版 | **2.1.340** | 2.1.339 |
-| npm で公開されている版 | **2.1.337**（据え置き） | 2.1.337 |
-| 実際に出たのに npm に無い版 | **2.1.339 と 2.1.340 の2件** | 2.1.339 の1件 |
-| Platform ドキュメント（英語ページ） | **1,005** | 999 |
-| Platform ドキュメント（索引の全リンク） | **1,011** | 1,005 |
+| Claude Code CHANGELOG の最新版 | **2.1.341** | 2.1.340 |
+| npm で公開されている版 | **2.1.337**（4日連続で据え置き） | 2.1.337 |
+| 実際に出たのに npm に無い版 | **2.1.339・2.1.340・2.1.341 の3件** | 2件 |
+| Platform ドキュメント（英語ページ） | **1,107** | 1,005 |
+| Platform ドキュメント（索引の全リンク） | **1,113** | 1,011 |
 | Claude Code ドキュメント | 205ページ（索引の全リンク216） | 同じ |
-| 価格表 | **変化なし**（金額の出現回数も完全一致） | — |
-| モデル引退予定表 | **変化なし**（表の全行が完全一致） | — |
+| 価格表 | **金額は変化なし**（出現回数も完全一致）。async tools の注記1行が追加 | — |
+| モデル引退予定表 | **変化なし**（表の全行が完全一致・ファイルもバイト単位で同じ） | — |
+| モデル一覧 | async tools の説明2行が追加。モデルの行自体は変化なし | — |
 
 ### 価格（原さんの環境に関係するところだけ）
 
@@ -271,11 +332,11 @@
 
 ### 日付が決まっていないもの
 
-- **auto モードの「組み込みの安全確認」の終了** → 2.1.339 から警告が出ていますが、**2.1.340 にも日付は書かれていません**（全文検索で確認）
+- **auto モードの「組み込みの安全確認」の終了** → 2.1.339 から警告が出ていますが、**2.1.341 にも日付は書かれていません**（全文検索で確認）。なお今日、auto モードの「**課金される安全確認の通知**」の挙動が変わりました（②の2）
 - Sonnet 4.5 の Amazon Bedrock 上での停止日 → **未発表**
-- 会社配布プラグインの自動更新が既定になる「2026-11-30 以降のリリース」→ **2.1.340 でも切り替わっていません**（`extraKnownMarketplaces` を全文検索：2.1.340 の中に0件）
-- Claude Haiku 4.5 は「2026-10-15 より早くは引退しない」日を過ぎて **55日**。引退予定表では今日も **Active** で、引退予告は出ていません
-- Ultra プランの**開始日**は今日も記録されず **45日**
+- 会社配布プラグインの自動更新が既定になる「2026-11-30 以降のリリース」→ **2.1.341 でも切り替わっていません**（`extraKnownMarketplaces` が 2.1.341 の中に0件）
+- Claude Haiku 4.5 は「2026-10-15 より早くは引退しない」日を過ぎて **56日**。引退予定表では今日も **Active**
+- Ultra プランの**開始日**は今日も記録されず **46日**
 
 ### 数日で向きが変わった変更（累計。今日1件追加）
 
@@ -285,16 +346,13 @@
 4. Code Mode の「Agent stalled」: 332 で修正 → 333 で再発 → 334 で再修正
 5. セッションが無言で答えなくなる不具合: 335 で発生 → 336 で修正
 6. `--allowedTools` / `--tools` の一覧で起動が止まる不具合: 333 で発生 → 337 で修正
-7. 利用上限時のクラウドセッションの繰り返し拒否要求: 337 で修正 → 339 で取り消し（停止後に Claude が再開する可能性があったため）
-8. **プラグインが更新で切れる不具合: 339 で発生 → 340 で修正**（今日追加）
-
-なお 7 の「停止後に Claude が再開する」ほうは、**今日 340 で直りました**（②の4）。
+7. 利用上限時のクラウドセッションの繰り返し拒否要求: 337 で修正 → 339 で取り消し → **340 で「停止後の再開」のほうを修正 → 341 でクラウドと Remote Control でも修正**
+8. プラグインが更新で切れる不具合: 339 で発生 → 340 で修正
+9. **Vertex のリクエストが断られる不具合: 340 で発生 → 341 で修正**（今日追加。自前のトークン発行先を認証情報ファイルに書いている場合）
 
 ### Code Mode 関連の累計修正件数
 
-**今日の実測: 91件**（2.1.340 で2件増）。
-
-**昨日の数字を訂正します。** 昨日「88件」と書きましたが、同じ数え方（CHANGELOG の箇条書き行のうち "Code Mode" を含むもの）でやり直すと**昨日の時点で89件**でした。昨日の88は1件少なく数えていました。原因は、行数を数えるコマンドと箇条書きだけを数えるコマンドを混ぜたことです。今日は箇条書き行だけを数え、前日分も同じやり方で数え直しました。
+**91件（前日と同じ）。2.1.341 に Code Mode の項目は0件**でした。数え方は昨日訂正したものと同じ（CHANGELOG の箇条書き行のうち "Code Mode" を含むもの）です。
 
 ---
 
@@ -302,40 +360,41 @@
 
 **一次情報（今朝 8/8 すべて HTTP 200 で取得成功）**
 
-- Claude Code CHANGELOG — https://code.claude.com/docs/en/changelog.md （1,585,643バイト・+9,160）
+- Claude Code CHANGELOG — https://code.claude.com/docs/en/changelog.md （1,597,728バイト・+12,085）
 - Claude Code ドキュメント索引 — https://code.claude.com/docs/en/llms.txt （53,423バイト・変化なし）
-- Platform リリースノート — https://platform.claude.com/docs/en/release-notes/api.md （161,801バイト・+2,232）
-- Platform ドキュメント索引 — https://platform.claude.com/docs/en/llms.txt （114,134バイト・+755）
-- モデル一覧 — https://platform.claude.com/docs/en/about-claude/models/overview.md
-- モデル引退予定 — https://platform.claude.com/docs/en/about-claude/model-deprecations.md
-- 価格 — https://platform.claude.com/docs/en/about-claude/pricing.md
-- npm 公開版 — https://registry.npmjs.org/@anthropic-ai/claude-code/latest
+- Platform リリースノート — https://platform.claude.com/docs/en/release-notes/api.md （166,472バイト・+4,671）
+- Platform ドキュメント索引 — https://platform.claude.com/docs/en/llms.txt （126,946バイト・+12,812）
+- モデル一覧 — https://platform.claude.com/docs/en/about-claude/models/overview.md （20,353バイト・+736）
+- モデル引退予定 — https://platform.claude.com/docs/en/about-claude/model-deprecations.md （14,471バイト・変化なし）
+- 価格 — https://platform.claude.com/docs/en/about-claude/pricing.md （41,781バイト・+244）
+- npm 公開版 — https://registry.npmjs.org/@anthropic-ai/claude-code/latest （変化なし）
 
 **今日その場で確かめたこと**
 
-- 価格・モデル一覧・モデル引退予定・Claude Code ドキュメント索引・npm の**5つは、前日とバイト単位で完全一致**
-- 価格は金額（`$` の付いた数字）の**出現回数まで前日と完全一致**。引退予定表は**全行が空白を除いて完全一致**
-- Platform ドキュメント索引の URL を並べて比較し、**増えたのは6ページ、減ったページは0**であることを確認
-- CHANGELOG を全文検索し、**「2.1.338」が0件**（番号が飛んでいます）
-- CHANGELOG を全文検索し、「December 17」が **1件**（昨日は0件）。`chatTabEnabled` も1件
-- 2.1.340 に `extraKnownMarketplaces` が**0件**であることを確認
-- 増えた6ページのうち3ページを直接取得（workload-authorization-grants 18,792バイト／accept-workload-authorization-grants 9,522バイト／eligibility_lists 21,389バイト、いずれも HTTP 200）
+- モデル引退予定・Claude Code ドキュメント索引・npm の**3つは、前日とバイト単位で完全一致**
+- 価格は金額（`$` の付いた数字）の**出現回数まで前日と完全一致**。変わったのは async tools の注記1行だけ。引退予定表は**全行が空白を除いて完全一致**
+- Platform ドキュメント索引の URL を並べて比較し、**増えたのは102ページ、減ったページは0**であることを確認
+- 2.1.341 に `extraKnownMarketplaces` が**0件**、`Code Mode` が**0件**であることを確認
+- 増えたページのうち4ページを直接取得（async-tools 10,439バイト／risk-detection 6,872バイト／pause-an-agent 23,026バイト／ip-allowlist-api 22,117バイト、いずれも HTTP 200）
 
 **今日の検索（二次情報・未確認）**
 
-- Cowork まわりの12月の更新を検索しましたが、**12月付の Cowork の項目は見つかりませんでした**。検索結果自身が「公式のリリースノートを直接確認してください」と書いています。
-- その検索の中で「Team・Enterprise 向けの Projects（ベータ）が12月9日に既定でオン」という記述が出ましたが、**昨日の検索（「使った時間」が既定オン）と食い違っています**。一次情報では確認できません（②参照）。
+- Cowork まわりの12月の更新を検索しましたが、**今日もそれらしい項目は見つかりませんでした**。検索結果自身が「公式のリリースノート（support.claude.com）を直接確認してください」と書いており、その support.claude.com はこの環境からは開けません。
+- その検索で、**12月9日に対象の Team 組織で既定オンになるのは「月次まとめ（monthly recap）の機能」**という記述が出ました。**12月7日の検索と一致し、昨日の「Projects（ベータ）」とは食い違っています。** 3回のうち2回が「月次まとめ」です。一次情報では確認できません。
+
+参考にした検索結果のページ: [Claude リリースノート（support.claude.com）](https://support.claude.com/en/articles/12138966-release-notes)、[Cowork の変更履歴](https://claude.com/docs/docs/cowork/changelog)、[Claude Cowork and chat are now one Claude](https://claude.com/changelog?page=8)、[VentureBeat](https://venturebeat.com/technology/anthropic-launches-cowork-a-claude-desktop-agent-that-works-in-your-files-no)、[momenticmarketing](https://momenticmarketing.com/ai-updates/claude-cowork-2026-01)、[tech-insider](https://tech-insider.org/au/claude-cowork-web-mobile-launch-2026/)（いずれもこの環境からは開けず、検索結果の要約だけを見ています）
 
 **未確認のまま持ち越しているもの（出典つき）**
 
 | 項目 | 出典 | なぜ未確認か |
 |---|---|---|
-| **auto モードの「組み込みの安全確認」が終わる日付** | CHANGELOG 2.1.339 | 2.1.340 にも日付が書かれていない |
-| **12月17日に受け付けられなくなる残り3つの設定** | **CHANGELOG 2.1.340（今日追加）** | 4つのうち `chatTabEnabled` しか名前が出ていない |
-| **`eligibility_lists`（対象者一覧）が何のための一覧か** | **新ページ4つ（今日追加）** | ページに用途が書かれていない |
+| **auto モードの「組み込みの安全確認」が終わる日付** | CHANGELOG 2.1.339 | 2.1.341 にも日付が書かれていない |
+| **原さんの環境が auto モードなのは設定か、②1の不具合によるものか** | **CHANGELOG 2.1.341（今日追加）** | 原さんの設定ファイルを見ていない |
+| 12月17日に受け付けられなくなる残り3つの設定 | CHANGELOG 2.1.340 | 4つのうち `chatTabEnabled` しか名前が出ていない |
+| `eligibility_lists`（対象者一覧）が何のための一覧か | 新ページ4つ（12月9日）＋説明ページ1つ（**今日追加**） | 今日増えた `check-eligibility` をまだ読んでいない |
 | 過去に二重に数えられた利用量がどうなるのか | CHANGELOG 2.1.339 | 書かれていない |
-| 12月9日に Team 契約で何かが既定オンになる | 12月7日と12月9日の検索（**内容が食い違う**） | 一次情報に該当の記述が0件 |
-| 単体版 Claude Design の移行の中身（チャットとコメントが移らない等） | 第三者のブログ複数。告知ページは `claude.com` で読めない | 検索結果自身が「公式の移行ガイドを確認してください」と書いている |
+| 12月9日に Team 契約で「月次まとめ」が既定オンになったか | 12月7日・12月9日・12月10日の検索（**2対1で「月次まとめ」**） | 一次情報に該当の記述が0件 |
+| 単体版 Claude Design の移行の中身 | 第三者のブログ複数。告知ページは `claude.com` で読めない | 検索結果自身が「公式の移行ガイドを確認してください」と書いている |
 | Claude Desktop のリリースチャンネルが出た日付 | 検索結果が11月17日と11月24日で食い違う | 日付が載るページが読めない |
 | zstd のセキュリティ問題の中身 | CHANGELOG 2.1.325 | 記述が一行のみ。CVE 番号も詳細もない |
 | 自前の環境の実行役が設定を Anthropic に通知する目的 | CHANGELOG 2.1.337 | 何のために送るのか書かれていない |
@@ -351,7 +410,7 @@
 
 **読めなかったもの**
 
-このクラウド環境からは `www.anthropic.com` / `www.claude.com` / `claude.com` / `support.claude.com` / `status.anthropic.com` が開けません。Platform リリースノートの中にあった `support.claude.com` の記事（Centralized Management の案内・古い記憶機能の説明）も読めていません。
+このクラウド環境からは `www.anthropic.com` / `www.claude.com` / `claude.com` / `support.claude.com` / `status.anthropic.com` が開けません。今日の Platform リリースノートの中にあった `support.claude.com` の記事（Centralized Management の案内など）も読めていません。
 
 ---
 
