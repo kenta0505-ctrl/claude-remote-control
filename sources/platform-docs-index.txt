@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1107 pages - /docs - Content included below
-- German (Deutsch) (de) - 409 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 409 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 409 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 409 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 409 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 409 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 409 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 409 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 409 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 409 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 409 pages - /docs/id - Visit website for content
+- English (en) - 1111 pages - /docs - Content included below
+- German (Deutsch) (de) - 413 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 413 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 413 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 413 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 413 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 413 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 413 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 413 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 413 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 413 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 413 pages - /docs/id - Visit website for content
 
 ---
 
@@ -256,6 +256,7 @@ The full documentation is available in the following languages on https://platfo
 - [API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention.md)
 - [Check events against results](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/check-events-against-results.md) - Check stored Security posture events against current results
 - [Check eligibility](https://platform.claude.com/docs/en/manage-claude/user-profiles/check-eligibility.md) - Check which end customers are eligible
+- [Overview](https://platform.claude.com/docs/en/manage-claude/project-tags.md) - Classify Claude Enterprise usage and cost with project tags
 - [Claude Code Analytics API](https://platform.claude.com/docs/en/manage-claude/claude-code-analytics-api.md)
 - [Claude Tag API](https://platform.claude.com/docs/en/manage-claude/claude-tag-api.md)
 - [Data retention and ZDR](https://platform.claude.com/docs/en/manage-claude/cmek-data-retention.md) - CMEK, data retention, and ZDR
@@ -295,6 +296,9 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry.md) - OpenTelemetry tracing for the Claude API
 - [Organization webhooks (beta)](https://platform.claude.com/docs/en/manage-claude/organization-webhooks.md) - Organization webhooks
 - [Plugins API](https://platform.claude.com/docs/en/manage-claude/plugins-api.md)
+- [Project IDs](https://platform.claude.com/docs/en/manage-claude/project-tags/project-ids.md) - Project IDs for project tags
+- [Rules and limits](https://platform.claude.com/docs/en/manage-claude/project-tags/rules-and-limits.md) - Project tag rules and limits
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/project-tags/troubleshooting.md) - Project tags troubleshooting
 - [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed.md) - Query the Activity Feed
 - [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api.md)
 - [Refused saves](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/refused-saves.md) - Refused saves on the Security posture page
