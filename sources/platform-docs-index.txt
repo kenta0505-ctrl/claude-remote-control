@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1151 pages - /docs - Content included below
-- German (Deutsch) (de) - 417 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 417 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 417 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 417 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 417 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 417 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 417 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 417 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 417 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 417 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 417 pages - /docs/id - Visit website for content
+- English (en) - 1156 pages - /docs - Content included below
+- German (Deutsch) (de) - 422 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 422 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 422 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 422 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 422 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 422 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 422 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 422 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 422 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 422 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 422 pages - /docs/id - Visit website for content
 
 ---
 
@@ -299,17 +299,19 @@ The full documentation is available in the following languages on https://platfo
 - [Endpoints and parameters](https://platform.claude.com/docs/en/manage-claude/oauth-apps/endpoints-and-parameters.md) - OAuth endpoints and parameters
 - [Overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry.md) - OpenTelemetry tracing for the Claude API
 - [Organization webhooks (beta)](https://platform.claude.com/docs/en/manage-claude/organization-webhooks.md) - Organization webhooks
-- [Plugins API](https://platform.claude.com/docs/en/manage-claude/plugins-api.md)
+- [Overview](https://platform.claude.com/docs/en/manage-claude/plugins-api.md) - Plugins API
 - [Project IDs](https://platform.claude.com/docs/en/manage-claude/project-tags/project-ids.md) - Project IDs for project tags
 - [Rules and limits](https://platform.claude.com/docs/en/manage-claude/project-tags/rules-and-limits.md) - Project tag rules and limits
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/project-tags/troubleshooting.md) - Project tags troubleshooting
 - [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed.md) - Query the Activity Feed
 - [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api.md)
 - [Refused saves](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/refused-saves.md) - Refused saves on the Security posture page
+- [Overview](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags.md) - Report usage and cost by project and project tag
 - [Chats, files, and projects](https://platform.claude.com/docs/en/manage-claude/compliance-content-data.md) - Retrieve and delete chats, files, and projects
 - [Session transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-sessions.md) - Retrieve session transcripts
 - [Overview](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/flagged-cases.md) - Review Safety Cases
 - [Roles](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/roles.md) - Roles for the Security posture page
+- [Rules and limits](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits.md) - Rules and limits for reports by project and project tag
 - [Safety Case files](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-case-files.md)
 - [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api.md)
 - [Events reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/events-reference.md) - Security posture events reference
@@ -331,10 +333,13 @@ The full documentation is available in the following languages on https://platfo
 - [Spend Limits API](https://platform.claude.com/docs/en/manage-claude/spend-limits-api.md)
 - [Test and publish](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/test-and-publish.md) - Test and publish your app
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/cmek-troubleshooting.md) - Troubleshoot CMEK
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/troubleshooting.md) - Troubleshoot reports by project and project tag
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/plugins-api/troubleshooting.md) - Troubleshoot the Plugins API
 - [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md)
 - [Usage and Cost API (legacy)](https://platform.claude.com/docs/en/manage-claude/usage-cost-api.md) - Usage and Cost API
 - [Use a key with EFS](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/customer-managed-keys.md) - Use a customer-managed key
 - [Per-customer credentials](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/credential-for-each-customer.md) - Use a separate credential for each customer
+- [Cyber Verification Program](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/cyber-verification-program.md) - Use the Cyber Verification Program with Enterprise Frontier Safeguards
 - [Cloud platforms](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms.md) - Use user profiles on a cloud platform
 - [User management](https://platform.claude.com/docs/en/manage-claude/user-management.md)
 - [Overview](https://platform.claude.com/docs/en/manage-claude/user-profiles.md) - User profiles
